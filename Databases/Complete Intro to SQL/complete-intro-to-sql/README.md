@@ -129,6 +129,20 @@ The **content** is licensed under CC-BY-NC-4.0.
     postgres=# \l
     ```
 
+    You'll see
+
+    ```shell
+    List of databases
+      Name    |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges
+    -----------+----------+----------+------------+------------+-----------------------
+    postgres  | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+    template0 | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+              |          |          |            |            | postgres=CTc/postgres
+    template1 | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+              |          |          |            |            | postgres=CTc/postgres
+    (3 rows)
+    ```
+
   - Exit
 
     ```shell
@@ -169,26 +183,72 @@ The **content** is licensed under CC-BY-NC-4.0.
     postgres=# \?
     ```
 
-- Tables
-  - Check for existing table
-    - First, as always, run a bash command inside of the container
+- Checking for existing table
+  - First, as always, run a bash command inside of the container
 
-      ```shell
-      docker exec -u postgres -it pg psql
-      ```
+    ```shell
+    docker exec -u postgres -it pg psql
+    ```
+
+  - Then at the prompt
+
+    ```shell
+    postgres=# \d
+    ```
+
+    If you see this
+
+    ```shell
+    Did not find any relations.
+    ```
+
+    That means there are no existing tables
+
+- Database
+  - What is it? It is like a folder that contains many tables, which you can think of like spreadsheets
+  - Creating a database
+
+     - First, as always, run a bash command inside of the container
+
+        ```shell
+        docker exec -u postgres -it pg psql
+        ```
 
     - Then at the prompt
 
       ```shell
-      postgres=# \d
+      postgres=# CREATE DATABASE recipeguru;
       ```
+      This is a very common pattern in SQL
+      - The SQL commands are always going to be in all caps - `CREATE DATABASE` - it's easy to glance at
+      - The optional user-controlled information is in lower case - `recipeguru`
 
-      If you see this
+      You'll see
 
       ```shell
-      Did not find any relations.
+      CREATE DATABASE
       ```
 
-      That means there are no existing tables
+    - Checking the existing database and you'll see that the database **recipeguru** has been added to the table
 
-- A database is like a folder that contains many tables, which you can think of like spreadsheets
+      ```shell
+      postgres=# \l
+      ```
+
+      ```shell
+      List of databases
+          Name    |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges
+      ------------+----------+----------+------------+------------+-----------------------
+      postgres   | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+      recipeguru | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+      template0  | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+                |          |          |            |            | postgres=CTc/postgres
+      template1  | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+                |          |          |            |            | postgres=CTc/postgres
+      (4 rows)
+      ```
+
+  - Side question: Should you shove everything into one database or split across databases?
+    Answer:
+    - If you would ever have to scale these things independently then it would be useful to split across databases.
+    - Generally speaking, if you're just starting out then throwing everything in a database will be fine.
