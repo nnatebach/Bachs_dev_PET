@@ -252,3 +252,95 @@ The **content** is licensed under CC-BY-NC-4.0.
     Answer:
     - If you would ever have to scale these things independently then it would be useful to split across databases.
     - Generally speaking, if you're just starting out then throwing everything in a database will be fine.
+
+---
+
+## Creating & Populating a Table
+
+1. Enter the command prompt
+2. Connect to the database
+
+    ```shell
+    postgres=# \c recipeguru
+    You are now connected to database "recipeguru" as user "postgres".
+    ```
+
+3. Checking for existing database
+
+    ```shell
+    postgres=# \d
+    Did not find any relations.
+    ```
+
+4. Creating the relation
+
+    Make sure you are connected to database "recipeguru" as user "postgres" by running
+
+    ```shell
+    postgres=# \c recipeguru
+    ```
+
+    Then you can create the relation with
+
+    ```shell
+    CREATE TABLE ingredients (
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    title VARCHAR( 255 ) UNIQUE NOT NULL
+    );
+    ```
+
+    Explanation
+    - Types
+      - `INT`, `INT4` or `INTEGER` are the same thing, feel free to use whatever works for you.
+      - Similarly `DEC`, `FIXED`, and `DECIMAL` are the same thing.
+    - `PRIMARY KEY`: this is essential for every table that you're going to create. It's how the table is going to be indexed.<br>
+    In this case the `PRIMARY KEY` is going to be the `id`.
+    - `GENERATED ALWAYS AS IDENTITY` makes the *Type* of `id` to be `sequence`, which means that the `id` will be incremented by `1`, thus the `id`s will be unique across the app.
+
+    Then you'll see
+
+    ```shell
+    CREATE TABLE
+    ```
+
+    > [!NOTE]
+    > It will always repeat the command to let you know that the command has successfully executed
+
+    Checking for relation
+
+    > [!NOTE]
+    > Only when the *table* is successfully created, you can check for the new relation with the prompt `recipeguru=#`
+
+    Check for the created relation with
+
+    ```shell
+    recipeguru=# \d
+    ```
+
+    ```shell
+    List of relations
+    Schema |        Name        |   Type   |  Owner
+    --------+--------------------+----------+----------
+    public | ingredients        | table    | postgres
+    public | ingredients_id_seq | sequence | postgres
+    (2 rows)
+    ```
+
+    You can also check for the information of *ingredients* with
+
+    ```shell
+    recipeguru=# \d ingredients
+    ```
+
+    You will see
+
+    ```shell
+                                      Table "public.ingredients"
+    Column |          Type          | Collation | Nullable |           Default
+    --------+------------------------+-----------+----------+------------------------------
+    id     | integer                |           | not null | generated always as identity
+    title  | character varying(255) |           | not null |
+    Indexes:
+        "ingredients_pkey" PRIMARY KEY, btree (id)
+        "ingredients_title_key" UNIQUE CONSTRAINT, btree (title)
+    ```
