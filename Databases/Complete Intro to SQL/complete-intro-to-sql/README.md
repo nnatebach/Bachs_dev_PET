@@ -125,7 +125,7 @@ The **content** is licensed under CC-BY-NC-4.0.
 
     Type `\l` at the postgres prompt to see all the existing databases
 
-    ```shell
+    ```postgresql
     postgres=# \l
     ```
 
@@ -145,7 +145,7 @@ The **content** is licensed under CC-BY-NC-4.0.
 
   - Exit
 
-    ```shell
+    ```postgresql
     postgres=# exit
     ```
 
@@ -179,7 +179,7 @@ The **content** is licensed under CC-BY-NC-4.0.
 
   - Then at the prompt:
 
-    ```shell
+    ```postgresql
     postgres=# \?
     ```
 
@@ -192,7 +192,7 @@ The **content** is licensed under CC-BY-NC-4.0.
 
   - Then at the prompt
 
-    ```shell
+    ```postgresql
     postgres=# \d
     ```
 
@@ -216,7 +216,7 @@ The **content** is licensed under CC-BY-NC-4.0.
 
     - Then at the prompt
 
-      ```shell
+      ```postgresql
       postgres=# CREATE DATABASE recipeguru;
       ```
       This is a very common pattern in SQL
@@ -225,13 +225,13 @@ The **content** is licensed under CC-BY-NC-4.0.
 
       You'll see
 
-      ```shell
+      ```postgresql
       CREATE DATABASE
       ```
 
     - Checking the existing database and you'll see that the database **recipeguru** has been added to the table
 
-      ```shell
+      ```postgresql
       postgres=# \l
       ```
 
@@ -260,65 +260,152 @@ The **content** is licensed under CC-BY-NC-4.0.
 1. Enter the command prompt
 2. Connect to the database
 
-    ```shell
+    ```postgresql
     postgres=# \c recipeguru
     You are now connected to database "recipeguru" as user "postgres".
     ```
 
 3. Checking for existing database
 
-    ```shell
+    ```postgresql
     postgres=# \d
     Did not find any relations.
     ```
 
 4. Creating the relation
 
-    Make sure you are connected to database "recipeguru" as user "postgres" by running
+    > [!TIP]
+    > *Spreadsheet* is an anology that is used interchangeably with *database* in the course.
 
-    ```shell
-    postgres=# \c recipeguru
+    Explanation:
+    - Database => folder, table => spreadsheet.<br>
+    You can have many spreadsheets in a folder. Same with tables.
+
+    > [!TIP]
+    > You can essentially use Google Sheets as a database (appropriate for small, infrequent use.)
+
+    - Make sure you are connected to database "recipeguru" as user "postgres" by running
+
+      ```postgresql
+      postgres=# \c recipeguru
+      ```
+
+      Then you can create the relation with
+
+      ```postgresql
+      CREATE TABLE ingredients (
+      id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+      title VARCHAR( 255 ) UNIQUE NOT NULL
+      );
+      ```
+
+        Explanation
+        - First column **id**
+          - Types
+            - `INT`, `INT4` or `INTEGER` are the same thing, feel free to use whatever works for you.
+            - Similarly `DEC`, `FIXED`, and `DECIMAL` are the same thing.
+          - `PRIMARY KEY`: this is essential for every table that you're going to create. It's how the table is going to be indexed.<br>
+          In this case the `PRIMARY KEY` is going to be the `id`.
+          - `GENERATED ALWAYS AS IDENTITY` makes the *Type* of `id` to be `sequence`, which means that the `id` will be incremented by `1`, thus the `id`s will be unique across the app.
+        - Second column **title**
+          - `VARCHAR`: a type of string - text - max length is `255`. An ingredient of length `256` characters will be truncated, last character won't be stored.
+            > [!TIP]
+            > Setting max length helps keep the size small (shrink the size down) for *title* or *text*
+
+      Then you'll see
+
+      ```postgresql
+      CREATE TABLE
+      ```
+
+      > [!NOTE]
+      > It will always repeat the command to let you know that the command has successfully executed
+
+    - Checking for relation
+
+      > [!NOTE]
+      > Only when the *table* is successfully created, you can check for the new relation with the prompt `recipeguru=#`
+
+      Check for the created relation with
+
+      ```postgresql
+      recipeguru=# \d
+      ```
+
+      ```shell
+      List of relations
+      Schema |        Name        |   Type   |  Owner
+      --------+--------------------+----------+----------
+      public | ingredients        | table    | postgres
+      public | ingredients_id_seq | sequence | postgres
+      (2 rows)
+      ```
+
+      You can also check for the information of *ingredients* with
+
+      ```postgresql
+      recipeguru=# \d ingredients
+      ```
+
+      You will see
+
+      ```shell
+                                        Table "public.ingredients"
+      Column |          Type          | Collation | Nullable |           Default
+      --------+------------------------+-----------+----------+------------------------------
+      id     | integer                |           | not null | generated always as identity
+      title  | character varying(255) |           | not null |
+      Indexes:
+          "ingredients_pkey" PRIMARY KEY, btree (id)
+          "ingredients_title_key" UNIQUE CONSTRAINT, btree (title)
+      ```
+
+      Spreadsheet analogy explanation
+      - We now have a table, *ingredients*. Our table has two fields in it, an incrementing *ID* and a string that is the the *title* of the ingredients.<br>
+      You can think of *fields* like *columns* in a spreadsheet.
+
+5. Add a *record* to the *table*
+
+    ```postgresql
+    recipeguru=# INSERT INTO ingredients (title) VALUES ('bell pepper');
+    INSERT 0 1
     ```
 
-    Then you can create the relation with
+    Check for added *ingredients*
 
-    ```shell
-    CREATE TABLE ingredients (
-    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    title VARCHAR( 255 ) UNIQUE NOT NULL
-    );
-    ```
+    ```postgresql
+    recipeguru=# SELECT * FROM ingredients;
 
-    Explanation
-    - Types
-      - `INT`, `INT4` or `INTEGER` are the same thing, feel free to use whatever works for you.
-      - Similarly `DEC`, `FIXED`, and `DECIMAL` are the same thing.
-    - `PRIMARY KEY`: this is essential for every table that you're going to create. It's how the table is going to be indexed.<br>
-    In this case the `PRIMARY KEY` is going to be the `id`.
-    - `GENERATED ALWAYS AS IDENTITY` makes the *Type* of `id` to be `sequence`, which means that the `id` will be incremented by `1`, thus the `id`s will be unique across the app.
-
-    Then you'll see
-
-    ```shell
-    CREATE TABLE
+      id |    title
+    ----+-------------
+      1 | bell pepper
+    (1 row)
     ```
 
     > [!NOTE]
-    > It will always repeat the command to let you know that the command has successfully executed
+    > We didn't specify any *id*. The *id* come from this line<br>
+    > `id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,`
+    > when we created the *relation*
 
-    Checking for relation
+6. Remove the relation
 
-    > [!NOTE]
-    > Only when the *table* is successfully created, you can check for the new relation with the prompt `recipeguru=#`
+    Drop a table
 
-    Check for the created relation with
+    ```postgresql
+    recipeguru=# DROP TABLE ingredients
+    DROP TABLE
+    ```
 
-    ```shell
+    Check the table
+
+    ```postgresql
     recipeguru=# \d
+    Did not find any relations.
     ```
+    Earlier we had these relations
 
     ```shell
-    List of relations
+                      List of relations
     Schema |        Name        |   Type   |  Owner
     --------+--------------------+----------+----------
     public | ingredients        | table    | postgres
@@ -326,21 +413,62 @@ The **content** is licensed under CC-BY-NC-4.0.
     (2 rows)
     ```
 
-    You can also check for the information of *ingredients* with
+7. Drop the *database*
 
-    ```shell
-    recipeguru=# \d ingredients
+    Earlier we had these
+
+    ```postgresql
+    recipeguru=# \l
     ```
 
-    You will see
+    ```shell
+                                      List of databases
+        Name    |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges
+    ------------+----------+----------+------------+------------+-----------------------
+    postgres   | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+    recipeguru | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+    template0  | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+                |          |          |            |            | postgres=CTc/postgres
+    template1  | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+                |          |          |            |            | postgres=CTc/postgres
+    (4 rows)
+    ```
+
+    Jump back one level to database **postgres**
+
+    ```postgresql
+    recipeguru=# \c postgres
+    You are now connected to database "postgres" as user "postgres".
+    ```
+
+    Now drop the database **recipeguru**
+
+    ```postgresql
+    postgres=# DROP DATABASE recipeguru;
+    DROP DATABASE
+    ```
+
+    Check for the databases, we have
 
     ```shell
-                                      Table "public.ingredients"
-    Column |          Type          | Collation | Nullable |           Default
-    --------+------------------------+-----------+----------+------------------------------
-    id     | integer                |           | not null | generated always as identity
-    title  | character varying(255) |           | not null |
-    Indexes:
-        "ingredients_pkey" PRIMARY KEY, btree (id)
-        "ingredients_title_key" UNIQUE CONSTRAINT, btree (title)
+                                        List of databases
+      Name    |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges
+    -----------+----------+----------+------------+------------+-----------------------
+    postgres  | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+    template0 | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+              |          |          |            |            | postgres=CTc/postgres
+    template1 | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+              |          |          |            |            | postgres=CTc/postgres
+    (3 rows)
     ```
+
+    > [!TIP]
+    > *recipeguru* is a *database*, not table<br>
+    > `DROP TABLE recipeguru;` will show `ERROR:  table "recipeguru" does not exist`
+
+    > [!TIP]
+    > *statement* and *query* are used interchangeably
+
+    > [!IMPORTANT]
+    > *semi-colon* marks the end of a *statement* in PostgreSQL just like in JavaScript.
+    > Yet, unlike in JavaScript, *semi-colon* is *required* in PostgreSQL *queries*
